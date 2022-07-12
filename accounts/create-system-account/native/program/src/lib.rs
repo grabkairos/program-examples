@@ -32,7 +32,7 @@ fn process_instruction(
         &system_instruction::create_account(
             &payer.key,             // From pubkey
             &new_account.key,       // To pubkey
-            LAMPORTS_PER_SOL,       // Lamports
+            LAMPORTS_PER_SOL,       // Lamports (1 SOL)
             32,                     // Space
             &system_program::ID,    // Owner
         ),

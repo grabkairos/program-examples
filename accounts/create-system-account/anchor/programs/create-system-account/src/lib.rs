@@ -19,13 +19,13 @@ pub mod create_system_account {
             CpiContext::new(
                 ctx.accounts.system_program.to_account_info(),
                 system_program::CreateAccount {
-                    from: ctx.accounts.payer.to_account_info(),
-                    to: ctx.accounts.new_account.to_account_info(),
+                    from: ctx.accounts.payer.to_account_info(),         // From pubkey
+                    to: ctx.accounts.new_account.to_account_info(),     // To pubkey
                 },
             ),
-            LAMPORTS_PER_SOL,
-            32,
-            &ctx.accounts.system_program.key(),
+            LAMPORTS_PER_SOL,                           // Lamports (1 SOL)
+            32,                                         // Space
+            &ctx.accounts.system_program.key(),         // Owner
         )?;
 
         msg!("Account created succesfully.");
