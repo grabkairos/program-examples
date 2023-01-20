@@ -103,8 +103,7 @@ describe("SPL Token Minter", async () => {
                 { pubkey: payer.publicKey, isSigner: false, isWritable: true },                 // Mint authority account
                 { pubkey: associatedTokenAccountAddress, isSigner: false, isWritable: true },   // ATA
                 { pubkey: payer.publicKey, isSigner: true, isWritable: true },                  // Payer
-                { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false },             // Rent account
-                { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },        // System program
+                { pubkey: SystemProgram.programId, isSigner: false, isWritable: true },                  // System program
                 { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },               // Token program
                 { pubkey: ASSOCIATED_TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },    // Token metadata program
             ],
@@ -115,7 +114,8 @@ describe("SPL Token Minter", async () => {
         const sx = await sendAndConfirmTransaction(
             connection, 
             new Transaction().add(ix),
-            [payer]
+            [payer],
+            {skipPreflight: true}
         );
 
         console.log("Success!");

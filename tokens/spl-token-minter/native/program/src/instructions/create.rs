@@ -92,7 +92,7 @@ pub fn create_token(
     msg!("Creating metadata account...");
     msg!("Metadata account address: {}", metadata_account.key);
     invoke(
-        &mpl_instruction::create_metadata_accounts_v2(
+        &mpl_instruction::create_metadata_accounts_v3(
             *token_metadata_program.key,
             *metadata_account.key,
             *mint_account.key,
@@ -106,6 +106,7 @@ pub fn create_token(
             0,
             true,
             false,
+            None,
             None,
             None,
         ),
