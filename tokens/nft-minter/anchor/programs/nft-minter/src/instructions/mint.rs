@@ -106,6 +106,7 @@ pub struct MintTo<'info> {
         mut,
         mint::decimals = 0,
         mint::authority = mint_authority.key(),
+        mint::freeze_authority = mint_authority.key(),
     )]
     pub mint_account: Account<'info, token::Mint>,
     pub mint_authority: SystemAccount<'info>,

@@ -9,7 +9,7 @@ use {
 
 pub fn mint_to(
     ctx: Context<MintTo>, 
-    amount: u64,
+    quantity: u64,
 ) -> Result<()> {
 
     msg!("Minting token to token account...");
@@ -24,7 +24,7 @@ pub fn mint_to(
                 authority: ctx.accounts.mint_authority.to_account_info(),
             },
         ),
-        amount,
+        quantity,
     )?;
 
     msg!("Token minted to wallet successfully.");
