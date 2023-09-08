@@ -1,55 +1,54 @@
 use {
     anchor_lang::prelude::*,
-    anchor_spl::{associated_token, token},
+    anchor_spl::{
+        associated_token::AssociatedToken,
+        token::{mint_to, Mint, MintTo, Token, TokenAccount},
+    },
 };
 
-pub fn mint_to(ctx: Context<MintTo>, quantity: u64) -> Result<()> {
-    msg!("Minting token to token account...");
-    msg!(
-        "Mint: {}",
-        &ctx.accounts.mint_account.to_account_info().key()
-    );
+#[derive(Accounts)]
+pub struct MintToken<'info> {
+    #[account(mut)]
+    pub mint_authority: Signer<'info>,
+
+    pub recepient: SystemAccount<'info>,
+    #[account(mut)]
+    pub mint_account: Account<'info, Mint>,
+    #[account(
+        init_if_needed,
+        payer = mint_authority,
+        associated_token::mint = mint_account,
+        associated_token::authority = recepient,
+    )]
+    pub associated_token_account: Account<'info, TokenAccount>,
+
+    pub token_program: Program<'info, Token>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
+    pub system_program: Program<'info, System>,
+}
+
+pub fn mint_token(ctx: Context<MintToken>, amount: u64) -> Result<()> {
+    msg!("Minting tokens to associated token account...");
+    msg!("Mint: {}", &ctx.accounts.mint_account.key());
     msg!(
         "Token Address: {}",
         &ctx.accounts.associated_token_account.key()
     );
-    token::mint_to(
+
+    // Invoke the mint_to instruction on the token program
+    mint_to(
         CpiContext::new(
             ctx.accounts.token_program.to_account_info(),
-            token::MintTo {
+            MintTo {
                 mint: ctx.accounts.mint_account.to_account_info(),
                 to: ctx.accounts.associated_token_account.to_account_info(),
                 authority: ctx.accounts.mint_authority.to_account_info(),
             },
         ),
-        quantity,
+        amount * 10u64.pow(ctx.accounts.mint_account.decimals as u32), // Mint tokens, adjust for decimals
     )?;
 
-    msg!("Token minted to wallet successfully.");
+    msg!("Token minted successfully.");
 
     Ok(())
-}
-
-#[derive(Accounts)]
-pub struct MintTo<'info> {
-    #[account(
-        mut,
-        mint::decimals = 9,
-        mint::authority = mint_authority.key(),
-    )]
-    pub mint_account: Account<'info, token::Mint>,
-    pub mint_authority: SystemAccount<'info>,
-    #[account(
-        init_if_needed,
-        payer = payer,
-        associated_token::mint = mint_account,
-        associated_token::authority = payer,
-    )]
-    pub associated_token_account: Account<'info, token::TokenAccount>,
-    #[account(mut)]
-    pub payer: Signer<'info>,
-    pub rent: Sysvar<'info, Rent>,
-    pub system_program: Program<'info, System>,
-    pub token_program: Program<'info, token::Token>,
-    pub associated_token_program: Program<'info, associated_token::AssociatedToken>,
 }
