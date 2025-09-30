@@ -151,7 +151,7 @@ jobs:
           path: ~/.cargo/bin/steel
           key: ${{ runner.os }}-steel-cli
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 20.x
           check-latest: true
